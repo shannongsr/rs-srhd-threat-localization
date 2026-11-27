@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this code or derived dataset, please cite the associated article."
+title: "RS-SRHD reproducibility package"
+type: software
+authors:
+  - family-names: Jiang
+    given-names: Tianyue
+  - family-names: Guo
+    given-names: Shirong
+version: 0.1.0
+license: MIT
+

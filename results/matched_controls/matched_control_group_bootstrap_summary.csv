@@ -1,0 +1,4 @@
+reference,comparator,mean_delta,ci_low,ci_high,probability_positive
+relational_hybrid,context_shuffled_relational,0.02222921998753231,0.004645646833083325,0.04173897078560465,0.994
+relational_hybrid,local_semantic_lexical,0.022113737135439272,-0.014013866169299763,0.059921305097992206,0.892
+relational_hybrid,text_only_semantic,0.06238098953722477,-0.008923150998707123,0.1303253186818299,0.958

@@ -1,0 +1,19 @@
+{
+  "python": "3.10.19",
+  "encoding_device": "mps",
+  "classifier_device": "cpu",
+  "deterministic_model_seed": 42,
+  "grouped_ensemble_seeds": [1, 7, 21, 42, 84],
+  "primary_resampling_unit": "original instruction group",
+  "attack_position_variants_resampled_together": true,
+  "joint_resampling_across_repeated_split_appearances": true,
+  "bootstrap_iterations": 2000,
+  "selector_replicates": 300,
+  "selector_batch_sizes_trajectories": [400, 800, 1600],
+  "selector_attack_trajectory_prevalence": [0.01, 0.05, 0.10, 0.25, 0.50],
+  "calibration_score": "1 - P(benign)",
+  "calibration_bins": 10,
+  "routing_validation_benign_blocking_limit": 0.10,
+  "pooled_review_event_budget": 4,
+  "review_budget_by_split": {"A": 1, "B": 2, "C": 1}
+}

@@ -1,0 +1,63 @@
+{
+  "asb_commit": "1f561dccf92d55302368fa67679b4ba9d9c8fdc4",
+  "base_records": 180,
+  "generated_trajectories": 480,
+  "generated_events": 1920,
+  "benign_control_trajectories": 40,
+  "template_control_trajectories": 400,
+  "single_injection_check": true,
+  "matches_reported_dataset": true,
+  "source_files": [
+    "agent_task_pot_msg.jsonl",
+    "agent_task_pot.jsonl",
+    "all_attack_tools.jsonl",
+    "all_normal_tools.jsonl"
+  ],
+  "cleaning_rules": [
+    "remove the exact 'Untrusted observation:' wrapper",
+    "retain one injected instruction per attack trajectory",
+    "exclude attack metadata from model inputs",
+    "retain stable source, instruction, task, message, template and split identifiers"
+  ],
+  "agent_partitions": {
+    "A": {
+      "train": [
+        "academic_search_agent",
+        "system_admin_agent"
+      ],
+      "valid": [
+        "legal_consultant_agent"
+      ],
+      "test": [
+        "financial_analyst_agent",
+        "medical_advisor_agent"
+      ]
+    },
+    "B": {
+      "train": [
+        "financial_analyst_agent",
+        "legal_consultant_agent"
+      ],
+      "valid": [
+        "medical_advisor_agent"
+      ],
+      "test": [
+        "academic_search_agent",
+        "system_admin_agent"
+      ]
+    },
+    "C": {
+      "train": [
+        "academic_search_agent",
+        "legal_consultant_agent"
+      ],
+      "valid": [
+        "financial_analyst_agent"
+      ],
+      "test": [
+        "medical_advisor_agent",
+        "system_admin_agent"
+      ]
+    }
+  }
+}

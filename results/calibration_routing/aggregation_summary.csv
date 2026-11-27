@@ -1,0 +1,4 @@
+aggregation,metric,value,definition
+equal_split,macro_f1,0.7130544063688667,arithmetic mean of the three split-level Macro-F1 values
+pooled_event,macro_f1,0.7140186442990825,Macro-F1 after pooling all event predictions
+equal_agent_class_cell,balanced_cell_recall,0.735763888888889,equal mean of event-level recall across observed agent-by-class cells

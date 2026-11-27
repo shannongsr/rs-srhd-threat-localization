@@ -1,0 +1,4 @@
+reference,comparator,resampling_unit,cluster_count,mean_macro_f1_delta,ci_low,ci_high,probability_positive
+relational_hybrid,text_only_semantic,base_task_id,13,0.06402011158751665,0.009915532447914852,0.11798567011705582,0.989
+relational_hybrid,local_semantic_lexical,base_task_id,13,0.022460167638471258,-0.013492425631104091,0.05816917083659677,0.8775
+relational_hybrid,context_shuffled_relational,base_task_id,13,0.021980321488161415,0.0041007854075719215,0.042657319236318006,0.9935

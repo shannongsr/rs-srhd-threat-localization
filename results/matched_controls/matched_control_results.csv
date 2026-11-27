@@ -1,0 +1,16 @@
+split,expert,variant,feature_variant,seed,head,c_value,sitd_threshold,validation_macro_f1,validation_attack_event_recall,validation_attack_detection_recall,validation_attack_precision,validation_benign_event_fpr,validation_risk_utility,macro_f1,attack_event_recall,attack_detection_recall,attack_precision,benign_event_fpr,risk_utility
+A,BGE,text_only_semantic,text_only_semantic,42,hierarchical,3.0,0.3,0.715741212429954,0.6,0.95,1.0,0.0,0.6,0.6354763889597758,0.425,0.725,1.0,0.0,0.425
+A,BGE,local_semantic_lexical,local_semantic_lexical,42,hierarchical,3.0,0.3,0.7511111111111112,0.65,1.0,1.0,0.0,0.65,0.7116217116217117,0.525,0.8,1.0,0.0,0.525
+A,BGE,relational_hybrid,relational_hybrid,42,hierarchical,10.0,0.3,0.7802197802197802,0.7,1.0,1.0,0.0,0.7,0.7475062823355506,0.58125,0.8125,1.0,0.0,0.58125
+A,BGE,context_shuffled_relational,context_shuffled_relational,42,hierarchical,0.3,0.3,0.7756820771052716,0.6875,0.9875,1.0,0.0,0.6875,0.7202611734257305,0.5375,0.8,1.0,0.0,0.5375
+A,BGE,selected_pipeline,relational_hybrid,42,hierarchical,10.0,0.3,0.7802197802197802,0.7,1.0,1.0,0.0,0.7,0.7475062823355506,0.58125,0.8125,1.0,0.0,0.58125
+B,MiniLM,text_only_semantic,text_only_semantic,42,direct,10.0,0.3,0.5675379472847827,0.35,0.6,1.0,0.0,0.35,0.6964070276496526,0.525,0.825,0.9635036496350365,0.008064516129032258,0.5088709677419355
+B,MiniLM,local_semantic_lexical,local_semantic_lexical,42,direct,0.3,0.3,0.7175299909853686,0.5,0.6625,1.0,0.0,0.5,0.7360271951900837,0.6,0.93125,0.9675324675324676,0.008064516129032258,0.5838709677419355
+B,MiniLM,relational_hybrid,relational_hybrid,42,hierarchical,0.1,0.6710000000000003,0.6422140276380974,0.4,0.65,1.0,0.0,0.4,0.7879438828591371,0.6875,0.975,0.968944099378882,0.008064516129032258,0.6713709677419355
+B,MiniLM,context_shuffled_relational,context_shuffled_relational,42,hierarchical,0.1,0.6730000000000003,0.6096116488273351,0.3625,0.6375,1.0,0.0,0.3625,0.7780428613434386,0.675,0.98125,0.9691358024691358,0.008064516129032258,0.6588709677419355
+B,MiniLM,selected_pipeline,relational_hybrid,42,hierarchical,0.1,0.6710000000000003,0.6422140276380974,0.4,0.65,1.0,0.0,0.4,0.7879438828591371,0.6875,0.975,0.968944099378882,0.008064516129032258,0.6713709677419355
+C,MPNet,text_only_semantic,text_only_semantic,42,hierarchical,10.0,0.6270000000000002,0.733008658008658,0.55,0.8,1.0,0.0,0.55,0.6081389307195759,0.375,0.75,1.0,0.0,0.375
+C,MPNet,local_semantic_lexical,local_semantic_lexical,42,hierarchical,0.1,0.6690000000000003,0.7238959467634603,0.6,0.8875,1.0,0.0,0.6,0.6234022315142531,0.3875,0.69375,1.0,0.0,0.3875
+C,MPNet,relational_hybrid,relational_hybrid,42,direct,3.0,0.7760000000000005,0.7425975346295589,0.6,0.875,1.0,0.0,0.6,0.5777596608758615,0.34375,0.64375,1.0,0.0,0.34375
+C,MPNet,context_shuffled_relational,context_shuffled_relational,42,direct,10.0,0.8360000000000005,0.711832987382342,0.5625,0.8625,1.0,0.0,0.5625,0.5537421765307823,0.3,0.625,1.0,0.0,0.3
+C,MPNet,selected_pipeline,local_semantic_surface,42,hierarchical,10.0,0.7230000000000003,0.752168648720373,0.6,0.8875,1.0,0.0,0.6,0.6038312727347565,0.375,0.775,1.0,0.0,0.375

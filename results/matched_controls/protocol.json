@@ -1,0 +1,28 @@
+{
+  "encoding_device": "mps",
+  "classifier_device": "cpu",
+  "selected_experts": {
+    "A": "BGE",
+    "B": "MiniLM",
+    "C": "MPNet"
+  },
+  "variants": [
+    "text_only_semantic",
+    "local_semantic_lexical",
+    "relational_hybrid",
+    "context_shuffled_relational"
+  ],
+  "selected_pipeline_features": {
+    "A": "relational_hybrid",
+    "B": "relational_hybrid",
+    "C": "local_semantic_surface"
+  },
+  "seeds": [
+    42
+  ],
+  "seed_policy": "one fixed seed because the frozen encoders and liblinear models are deterministic after validation selection; grouped uncertainty is quantified by instruction-level bootstrap",
+  "selection": "validation-only head, regularization and pointwise threshold selection followed by validation-only SITD threshold selection",
+  "context_shuffle": "prefix context embeddings permuted across trajectories within each partition while preserving the target event embedding",
+  "bootstrap": "original instruction groups jointly resampled across repeated split appearances",
+  "bootstrap_iterations": 2000
+}
