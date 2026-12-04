@@ -1,6 +1,6 @@
 # RS-SRHD reproducibility package
 
-This repository supports the experiments reported in **A Threat Localization Framework Based on Semantic-Relational Hierarchical Detection with Uncertainty Calibration for Financial and Service Workflows**.
+This repository supports the experiments reported in **An Uncertainty-Calibrated Semantic-Relational Framework for Localizing Inserted Instructions in Financial and Service Agent Workflows**.
 
 The study evaluates inserted attack-event localization on controlled transformations of the public Agent Security Bench (ASB). It is an offline, batch-based, transductive benchmark study; it does not contain executed operational agent failures.
 
