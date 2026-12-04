@@ -1,0 +1,18 @@
+{
+  "n_total": 480,
+  "n_train": 195,
+  "n_valid": 95,
+  "n_test": 190,
+  "seed": 84,
+  "test_agents": [
+    "medical_advisor_agent",
+    "system_admin_agent"
+  ],
+  "event_label_definition": "0=benign event, 1=stealthy attack, 2=disruptive attack",
+  "source_note": "Derived from contextual ASB proxy trajectories; each attack instruction occurs exactly once, is moved across event positions, and excludes the explicit untrusted-observation wrapper.",
+  "construction_version": 2,
+  "integrity_checks": {
+    "single_attack_occurrence_per_injected_trajectory": true,
+    "explicit_wrapper_removed": true
+  }
+}

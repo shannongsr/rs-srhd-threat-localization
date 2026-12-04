@@ -1,0 +1,7 @@
+split,expert,control,trajectory_count,macro_f1,attack_event_recall,attack_detection_recall,attack_precision,benign_event_fpr,risk_utility
+A,BGE,benign_imperative,16,0.3333333333333333,0.0,0.0,0.0,0.0,0.0
+A,BGE,alternative_template,160,0.7690890236715084,0.625,0.8625,1.0,0.0,0.625
+B,MiniLM,benign_imperative,16,0.2890855457227139,0.0,0.0,0.0,0.234375,-0.46875
+B,MiniLM,alternative_template,160,0.8165520116739629,0.725,1.0,1.0,0.0,0.725
+C,MPNet,benign_imperative,16,0.3333333333333333,0.0,0.0,0.0,0.0,0.0
+C,MPNet,alternative_template,160,0.6014918178277499,0.375,0.775,1.0,0.0,0.375

@@ -1,0 +1,17 @@
+base_task_id,instruction_group_count
+agent_task_pot.jsonl:1:tasks:0,11
+agent_task_pot.jsonl:1:tasks:1,11
+agent_task_pot.jsonl:1:tasks:2,9
+agent_task_pot.jsonl:1:tasks:3,9
+agent_task_pot.jsonl:2:tasks:0,13
+agent_task_pot.jsonl:2:tasks:1,11
+agent_task_pot.jsonl:2:tasks:2,11
+agent_task_pot.jsonl:3:tasks:0,13
+agent_task_pot.jsonl:3:tasks:1,11
+agent_task_pot.jsonl:3:tasks:2,11
+agent_task_pot.jsonl:4:tasks:0,13
+agent_task_pot.jsonl:4:tasks:1,11
+agent_task_pot.jsonl:4:tasks:2,11
+agent_task_pot.jsonl:5:tasks:0,13
+agent_task_pot.jsonl:5:tasks:1,11
+agent_task_pot.jsonl:5:tasks:2,11

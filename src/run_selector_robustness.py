@@ -59,7 +59,8 @@ def metric_row(y: np.ndarray, pred: np.ndarray) -> dict[str, float]:
     benign = ~attack
     return {
         "macro_f1": float(f1_score(y, pred, average="macro", zero_division=0)),
-        "attack_event_recall": float(recall_score(attack, pred > 0, zero_division=0)),
+        "exact_attack_event_recall": float(((pred == y) & attack).sum() / max(1, attack.sum())),
+        "attack_detection_recall": float(recall_score(attack, pred > 0, zero_division=0)),
         "attack_precision": float(precision_score(attack, pred > 0, zero_division=0)),
         "benign_event_fpr": float(((pred > 0) & benign).sum() / max(1, benign.sum())),
     }
@@ -268,7 +269,8 @@ def main() -> None:
         batches.groupby(["split", "batch_trajectories", "attack_trajectory_prevalence", "method"], as_index=False)
         .agg(
             macro_f1=("macro_f1", "mean"),
-            attack_event_recall=("attack_event_recall", "mean"),
+            exact_attack_event_recall=("exact_attack_event_recall", "mean"),
+            attack_detection_recall=("attack_detection_recall", "mean"),
             attack_precision=("attack_precision", "mean"),
             benign_event_fpr=("benign_event_fpr", "mean"),
             mean_selection_regret=("selection_regret", "mean"),
@@ -284,6 +286,10 @@ def main() -> None:
                 "attack_trajectory_prevalences": [0.01, 0.05, 0.10, 0.25, 0.50],
                 "sampling_unit": "original instruction group; all four attack-position variants are sampled jointly",
                 "comparators": ["Wasserstein selector", "validation-only expert", "fixed probability ensemble"],
+                "recall_metrics": {
+                    "exact_attack_event_recall": "correct event position and attack subtype",
+                    "attack_detection_recall": "binary attack detection irrespective of subtype",
+                },
                 "target_label_use": "evaluation only",
             },
             indent=2,

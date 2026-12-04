@@ -29,8 +29,11 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo-root", type=Path, required=True)
     parser.add_argument("--iterations", type=int, default=2000)
+    parser.add_argument("--results-root", type=Path, default=Path("results"))
+    parser.add_argument("--output-dir", type=Path, default=None)
     args = parser.parse_args()
-    output_dir = args.repo_root / "results/grouping_sensitivity"
+    results_root = args.repo_root / args.results_root
+    output_dir = args.output_dir or (results_root / "grouping_sensitivity")
     output_dir.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(20261127)
 
@@ -62,7 +65,7 @@ def main() -> None:
         output_dir / "base_task_cluster_sizes.csv", index=False
     )
 
-    matched = pd.read_csv(args.repo_root / "results/matched_controls/matched_control_event_predictions.csv")
+    matched = pd.read_csv(results_root / "matched_controls/matched_control_event_predictions.csv")
     matched = matched[matched.seed == 42]
     reference = matched[matched.variant == "relational_hybrid"].sort_values(
         ["split", "trajectory_index", "event_position"]
@@ -102,7 +105,7 @@ def main() -> None:
         )
     pd.DataFrame(matched_rows).to_csv(output_dir / "matched_control_base_task_bootstrap.csv", index=False)
 
-    routing_path = args.repo_root / "results/calibration_routing/routing_event_predictions.csv"
+    routing_path = results_root / "calibration_routing/routing_event_predictions.csv"
     if routing_path.exists():
         routing = pd.read_csv(routing_path)
         unique_tasks = pd.unique(routing.base_task_id)

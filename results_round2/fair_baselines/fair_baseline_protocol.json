@@ -1,0 +1,53 @@
+{
+  "models": [
+    "tfidf_lr",
+    "sbert_lr",
+    "lightgbm",
+    "random_forest",
+    "svc_rbf",
+    "mlp",
+    "lstm",
+    "bigru",
+    "cnn1d",
+    "tcn",
+    "gat",
+    "frozen_minilm_mlp"
+  ],
+  "decoders": [
+    "pointwise",
+    "sitd"
+  ],
+  "threshold_selection": "validation Macro-F1 subject to benign-event FPR <= 0.10, separately for each decoder",
+  "decision_rule": "risk-first: threshold p(stealthy)+p(destructive), then classify the attack subtype by the larger attack posterior",
+  "attack_event_recall": "exact event-level recall requiring the predicted attack subtype to match the reference subtype",
+  "attack_detection_recall": "binary event-level recall that counts either attack subtype as detected",
+  "seeds": [
+    1,
+    7,
+    21,
+    42,
+    84
+  ],
+  "frozen_minilm_mlp_search": {
+    "hidden": [
+      128,
+      256
+    ],
+    "dropout": [
+      0.1,
+      0.3
+    ]
+  },
+  "frozen_minilm_mlp_training": {
+    "max_epochs": 100,
+    "minimum_epochs": 50,
+    "early_stopping_patience": 10,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001
+  },
+  "bootstrap": {
+    "iterations": 5000,
+    "group": "original attack instruction with four position variants; clean trajectories are singletons",
+    "stochastic_comparator": "metric averaged over five fixed seeds inside each replicate"
+  }
+}

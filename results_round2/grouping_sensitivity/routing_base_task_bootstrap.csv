@@ -1,0 +1,7 @@
+policy,metric,resampling_unit,cluster_count,mean,ci_low,ci_high
+nearest_threshold,attack_capture,base_task_id,13,0.9820027689993461,0.9619565217391305,1.0
+nearest_threshold,benign_block_rate,base_task_id,13,0.019623762761439956,0.0072254335260115606,0.03529411764705882
+nearest_threshold,review_burden,base_task_id,13,0.001693287329629591,0.0,0.00382262996941896
+uncertainty_review,attack_capture,base_task_id,13,0.9799814464594907,0.9577922077922078,1.0
+uncertainty_review,benign_block_rate,base_task_id,13,0.019623762761439956,0.0072254335260115606,0.03529411764705882
+uncertainty_review,review_burden,base_task_id,13,0.001686922308983681,0.0,0.0033112582781456954

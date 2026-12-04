@@ -30,6 +30,7 @@ The release provides:
 4. matched feature controls and construction-cue stress tests;
 5. grouped uncertainty, expert-selection, calibration and routing analyses;
 6. event-level predictions used to generate the reported tables and figures.
+7. the full baseline training, validation-selection, structured-decoding and paired-comparison pipeline used for Table 2.
 
 ## Environment
 
@@ -54,18 +55,24 @@ python src/build_release_data.py \
   --reference-data-root /path/to/original/split/files
 
 python src/run_matched_controls.py \
-  --repo-root . --output-dir results/matched_controls --device mps --bootstrap 2000
+  --repo-root . --output-dir results_round2/matched_controls --device mps --bootstrap 5000
 
 python src/run_selector_robustness.py \
-  --repo-root . --output-dir results/selector_robustness \
-  --device mps --replicates 300 --validation-bootstrap 2000
+  --repo-root . --output-dir results_round2/selector_robustness \
+  --device mps --replicates 300 --validation-bootstrap 5000
 
 python src/run_calibration_routing.py \
-  --repo-root . --output-dir results/calibration_routing \
-  --device mps --bootstrap 2000 --prevalence-replicates 300
+  --repo-root . --output-dir results_round2/calibration_routing \
+  --selection-file results_round2/matched_controls/matched_control_model_selections.csv \
+  --device mps --bootstrap 5000 --prevalence-replicates 300
 
-python src/analyze_grouping_sensitivity.py --repo-root . --iterations 2000
-python src/plot_revision_results.py --repo-root .
+python src/evaluate_fair_sitd_baselines.py \
+  --output-dir results_round2/fair_baselines \
+  --selector-dir results_round2/main_pipeline --device mps --bootstrap 5000
+
+python src/analyze_grouping_sensitivity.py \
+  --repo-root . --results-root results_round2 --iterations 5000
+python src/build_round2_manuscript_assets.py --repo-root .
 ```
 
 The generated `protocol.json` files record the sampling units, selection rules, calibration target and routing policy used by each analysis.

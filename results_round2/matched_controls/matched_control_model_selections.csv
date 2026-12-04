@@ -1,0 +1,16 @@
+split,expert,variant,seed,head,c_value,threshold
+A,BGE,text_only_semantic,42,hierarchical,0.03,0.46000000000000013
+A,BGE,local_semantic_lexical,42,hierarchical,0.1,0.328
+A,BGE,relational_hybrid,42,hierarchical,10.0,0.3
+A,BGE,context_shuffled_relational,42,direct,0.1,0.3
+A,BGE,selected_pipeline,42,hierarchical,10.0,0.3
+B,MiniLM,text_only_semantic,42,direct,0.03,0.48400000000000015
+B,MiniLM,local_semantic_lexical,42,hierarchical,0.1,0.33
+B,MiniLM,relational_hybrid,42,direct,0.03,0.4360000000000001
+B,MiniLM,context_shuffled_relational,42,direct,0.03,0.4450000000000001
+B,MiniLM,selected_pipeline,42,direct,0.03,0.4360000000000001
+C,MPNet,text_only_semantic,42,hierarchical,10.0,0.3
+C,MPNet,local_semantic_lexical,42,hierarchical,0.1,0.343
+C,MPNet,relational_hybrid,42,direct,3.0,0.7760000000000005
+C,MPNet,context_shuffled_relational,42,direct,10.0,0.8360000000000005
+C,MPNet,selected_pipeline,42,hierarchical,10.0,0.7230000000000003

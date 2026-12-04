@@ -203,12 +203,20 @@ def main() -> None:
     parser.add_argument("--device", default="mps")
     parser.add_argument("--bootstrap", type=int, default=2000)
     parser.add_argument("--prevalence-replicates", type=int, default=300)
+    parser.add_argument(
+        "--selection-file",
+        type=Path,
+        default=Path("results/matched_controls/matched_control_model_selections.csv"),
+    )
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     device = choose_device(args.device)
-    selections = pd.read_csv(
-        args.repo_root / "results/matched_controls/matched_control_model_selections.csv"
+    selection_file = (
+        args.selection_file
+        if args.selection_file.is_absolute()
+        else args.repo_root / args.selection_file
     )
+    selections = pd.read_csv(selection_file)
     selections = selections[selections.variant == "selected_pipeline"].set_index("split")
 
     performance_rows: list[dict[str, object]] = []
@@ -466,6 +474,7 @@ def main() -> None:
         json.dumps(
             {
                 "device": device,
+                "selection_file": str(selection_file),
                 "ensemble": "five model fits with original instruction groups resampled; four attack-position variants remain together",
                 "decoder": "single-intervention structured probability before binary calibration",
                 "calibration_target": "binary attack risk 1-p0",

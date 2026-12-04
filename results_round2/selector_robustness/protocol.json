@@ -1,0 +1,26 @@
+{
+  "device": "mps",
+  "batch_sizes_trajectories": [
+    400,
+    800,
+    1600
+  ],
+  "attack_trajectory_prevalences": [
+    0.01,
+    0.05,
+    0.1,
+    0.25,
+    0.5
+  ],
+  "sampling_unit": "original instruction group; all four attack-position variants are sampled jointly",
+  "comparators": [
+    "Wasserstein selector",
+    "validation-only expert",
+    "fixed probability ensemble"
+  ],
+  "recall_metrics": {
+    "exact_attack_event_recall": "correct event position and attack subtype",
+    "attack_detection_recall": "binary attack detection irrespective of subtype"
+  },
+  "target_label_use": "evaluation only"
+}

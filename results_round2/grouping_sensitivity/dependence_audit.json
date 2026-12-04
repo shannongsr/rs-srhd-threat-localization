@@ -1,0 +1,11 @@
+{
+  "source_trajectory_records": 180,
+  "original_instruction_groups": 180,
+  "shared_base_tasks": 16,
+  "instructions_per_base_task_min": 9,
+  "instructions_per_base_task_median": 11.0,
+  "instructions_per_base_task_max": 13,
+  "instruction_groups_repeated_across_test_splits": 30,
+  "base_tasks_repeated_across_test_splits": 6,
+  "dependence_policy": "primary intervals jointly resample original instruction groups across split appearances; base-task resampling is a deliberately conservative sensitivity analysis because each base task supplies 9--13 distinct instructions"
+}

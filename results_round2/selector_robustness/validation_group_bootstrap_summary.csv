@@ -1,0 +1,12 @@
+split,rule,selected_expert,size,selection_frequency
+A,validation_only,BGE,2000,1.0
+A,wasserstein,BGE,2000,1.0
+B,validation_only,BGE,240,0.12
+B,validation_only,MPNet,663,0.3315
+B,validation_only,MiniLM,1097,0.5485
+B,wasserstein,BGE,2000,1.0
+C,validation_only,BGE,347,0.1735
+C,validation_only,MPNet,1474,0.737
+C,validation_only,MiniLM,179,0.0895
+C,wasserstein,MPNet,1204,0.602
+C,wasserstein,MiniLM,796,0.398

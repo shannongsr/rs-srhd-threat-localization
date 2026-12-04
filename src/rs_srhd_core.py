@@ -257,11 +257,34 @@ def structured_probability(probability: np.ndarray) -> np.ndarray:
     return result.reshape(-1, 3)
 
 
-def predict_labels(probability: np.ndarray, threshold: float, sitd: bool) -> np.ndarray:
+def predict_labels(
+    probability: np.ndarray,
+    threshold: float,
+    sitd: bool,
+    decision_rule: str = "risk_first",
+) -> np.ndarray:
+    """Decode class labels from three-class posterior probabilities.
+
+    The canonical ``risk_first`` rule first decides attack presence from the
+    combined attack probability and then assigns the more probable attack
+    subtype.  ``argmax_veto`` reproduces the rule used in the first public
+    release and is retained only for decision-rule sensitivity analysis.
+    """
     effective = structured_probability(probability) if sitd else probability
-    prediction = effective.argmax(axis=1)
-    prediction[effective[:, 1:].sum(axis=1) < threshold] = 0
-    return prediction
+    risk = effective[:, 1:].sum(axis=1)
+
+    if decision_rule == "risk_first":
+        prediction = np.zeros(len(effective), dtype=int)
+        attack = risk >= threshold
+        prediction[attack] = 1 + effective[attack, 1:].argmax(axis=1)
+        return prediction
+
+    if decision_rule == "argmax_veto":
+        prediction = effective.argmax(axis=1)
+        prediction[risk < threshold] = 0
+        return prediction
+
+    raise ValueError(f"Unknown decision rule: {decision_rule}")
 
 
 def classification_metrics(y: np.ndarray, prediction: np.ndarray) -> dict[str, float]:

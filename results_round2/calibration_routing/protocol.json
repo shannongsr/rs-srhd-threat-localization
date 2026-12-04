@@ -1,0 +1,11 @@
+{
+  "device": "mps",
+  "selection_file": "results_round2/matched_controls/matched_control_model_selections.csv",
+  "ensemble": "five model fits with original instruction groups resampled; four attack-position variants remain together",
+  "decoder": "single-intervention structured probability before binary calibration",
+  "calibration_target": "binary attack risk 1-p0",
+  "calibration": "validation-only binary Platt scaling; identity and temperature controls are reported",
+  "routing_threshold": "validation event-wise Macro-F1 optimum subject to benign blocking <= 0.10",
+  "review_comparator": "nearest-below-threshold risk with the same four-event pooled review budget (1/2/1 across A/B/C)",
+  "bootstrap": "joint original-instruction resampling across repeated split appearances"
+}

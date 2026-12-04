@@ -1,0 +1,3 @@
+policy,blocked_attacks,reviewed_attacks,attack_appearances,total_attack_capture,benign_blocks,benign_appearances,benign_block_rate,reviewed_events,event_count,review_burden
+nearest_threshold,469,2,480,0.98125,35,1820,0.019230769230769232,4,2300,0.0017391304347826088
+uncertainty_review,469,1,480,0.9791666666666666,35,1820,0.019230769230769232,4,2300,0.0017391304347826088
