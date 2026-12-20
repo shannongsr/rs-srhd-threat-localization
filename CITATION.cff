@@ -7,6 +7,7 @@ authors:
     given-names: Tianyue
   - family-names: Guo
     given-names: Shirong
-version: 0.1.0
+version: 2.0.0
+doi: 10.5281/zenodo.24829136
 license: MIT
 
