@@ -48,6 +48,8 @@ The revision experiments were run with Python 3.10.19 and Apple MPS for sentence
 
 The [Zenodo v2.0.0 archive](https://doi.org/10.5281/zenodo.24829136) contains the analysis code, data and predictions. This guide supersedes the invocation examples in the archived README. The GitHub supplement adds development summaries and consistency tests. Use a fresh working copy for refitting. The commands below write to the result directories. Use Python 3.10, the pinned requirements, and the repository root as the working directory. The encoding commands require access to the three pretrained encoders or a populated local cache. Replace mps with cpu on systems without MPS. Hardware and software differences can affect refits.
 
+The GitHub command `bash reproduce.sh verify` checks the distributed artifacts without training. Run `bash reproduce.sh refit` in a fresh checkout to refit from the distributed splits and retained configurations. Set `DEVICE=cpu` to use the CPU. The reconstruction and historical search commands are separate optional steps.
+
 ### Verify the distributed predictions without retraining
 
 ```bash
