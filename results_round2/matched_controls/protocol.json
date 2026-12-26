@@ -3,7 +3,7 @@
   "classifier_device": "cpu",
   "selected_experts": {
     "A": "BGE",
-    "B": "MiniLM",
+    "B": "BGE",
     "C": "MPNet"
   },
   "variants": [

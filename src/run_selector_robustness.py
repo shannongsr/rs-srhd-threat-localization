@@ -28,12 +28,10 @@ ENCODERS = {
     "MPNet": "sentence-transformers/all-mpnet-base-v2",
     "BGE": "BAAI/bge-base-en-v1.5",
 }
-HEADS = {
-    ("MiniLM", "A"): "hierarchical", ("MiniLM", "B"): "hierarchical", ("MiniLM", "C"): "hierarchical",
-    ("MPNet", "A"): "hierarchical", ("MPNet", "B"): "hierarchical", ("MPNet", "C"): "hierarchical",
-    ("BGE", "A"): "hierarchical", ("BGE", "B"): "hierarchical", ("BGE", "C"): "direct",
-}
-FEATURE_VARIANT = {"A": "relational_hybrid", "B": "relational_hybrid", "C": "local_semantic_surface"}
+from selection_manifest import settings
+SCREEN = settings()[2]
+HEADS = SCREEN["head"].to_dict()
+FEATURE_VARIANT = SCREEN["feature"].to_dict()
 C_GRID = (0.03, 0.1, 0.3, 1.0, 3.0, 10.0)
 
 
@@ -55,15 +53,11 @@ def tune_fixed_head(
 
 
 def metric_row(y: np.ndarray, pred: np.ndarray) -> dict[str, float]:
-    attack = y > 0
-    benign = ~attack
-    return {
-        "macro_f1": float(f1_score(y, pred, average="macro", zero_division=0)),
-        "exact_attack_event_recall": float(((pred == y) & attack).sum() / max(1, attack.sum())),
-        "attack_detection_recall": float(recall_score(attack, pred > 0, zero_division=0)),
-        "attack_precision": float(precision_score(attack, pred > 0, zero_division=0)),
-        "benign_event_fpr": float(((pred > 0) & benign).sum() / max(1, benign.sum())),
-    }
+    from rs_srhd_core import classification_metrics
+    values = classification_metrics(y, pred)
+    values["exact_attack_event_recall"] = values.pop("attack_event_recall")
+    del values["risk_utility"]
+    return values
 
 
 def select_threshold(y: np.ndarray, probability: np.ndarray, alpha: float = 0.10) -> float:
@@ -85,7 +79,8 @@ def select_threshold(y: np.ndarray, probability: np.ndarray, alpha: float = 0.10
 
 def grouped_event_indices(frame: pd.DataFrame, sampled_groups: np.ndarray) -> np.ndarray:
     groups = frame.sample_id.map(root_group).to_numpy()
-    rows = np.concatenate([np.flatnonzero(groups == group) for group in sampled_groups])
+    lookup = {g: np.flatnonzero(groups == g) for g in pd.unique(groups)}
+    rows = np.concatenate([lookup[group] for group in sampled_groups])
     return (rows[:, None] * 4 + np.arange(4)[None, :]).reshape(-1)
 
 
@@ -109,7 +104,7 @@ def main() -> None:
             encoded = {part: encode_frame(frame, encoder) for part, frame in frames[split].items()}
             lexical_transformer = fit_lexical_transformer(frames[split]["train"])
             lexical = {part: lexical_transformer.transform(frame) for part, frame in frames[split].items()}
-            variant = FEATURE_VARIANT[split]
+            variant = FEATURE_VARIANT[(expert, split)]
             features = {
                 part: variant_features(encoded[part][0], encoded[part][2], lexical[part], variant)
                 for part in frames[split]

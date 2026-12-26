@@ -1,0 +1,10 @@
+expert,split,candidate,feature,head,validation_f1,distance,selected
+BGE,A,hybrid_hierarchical,relational_hybrid,hierarchical,0.7802197802197802,0.046304408986675,True
+MiniLM,A,hybrid_hierarchical,relational_hybrid,hierarchical,0.7340930674264007,0.0647828893648974,False
+MPNet,A,hybrid_hierarchical,relational_hybrid,hierarchical,0.7728950207233293,0.0712311622944373,False
+BGE,B,hybrid_multiclass,relational_hybrid,direct,0.7159070637281882,0.0507483778616499,True
+MiniLM,B,hybrid_multiclass,relational_hybrid,direct,0.7075425559613531,0.055040255136212,False
+MPNet,B,hybrid_hierarchical,relational_hybrid,hierarchical,0.70524487420539,0.1273378737723526,False
+MPNet,C,local_hierarchical,local_semantic_surface,hierarchical,0.752168648720373,0.0339580677820766,True
+MiniLM,C,local_hierarchical,local_semantic_surface,hierarchical,0.6482067237058163,0.0377537404951459,False
+BGE,C,local_multiclass,local_semantic_surface,direct,0.6641818710110514,0.055136827188364,False

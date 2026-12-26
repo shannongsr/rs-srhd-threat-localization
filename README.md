@@ -46,9 +46,9 @@ The revision experiments were run with Python 3.10.19 and Apple MPS for sentence
 
 ## Reproducing the reported analyses
 
-The [Zenodo v2.0.0 archive](https://doi.org/10.5281/zenodo.24829136) contains the analysis code, data and predictions. This guide supersedes the invocation examples in the archived README. The GitHub supplement adds development summaries and consistency tests. Use a fresh working copy for refitting. The commands below write to the result directories. Use Python 3.10, the pinned requirements, and the repository root as the working directory. The encoding commands require access to the three pretrained encoders or a populated local cache. Replace mps with cpu on systems without MPS. Hardware and software differences can affect refits.
+Release 2.1.0 repeats the entire six-configuration search and all five classical hyperparameter searches under risk-first decoding. Use a fresh working copy for refitting. The commands below write to the result directories. Use Python 3.10, the pinned requirements, and the repository root as the working directory. The encoding commands require access to the three pretrained encoders or a populated local cache. Replace mps with cpu on systems without MPS. Hardware and software differences can affect refits.
 
-The GitHub command `bash reproduce.sh verify` checks the distributed artifacts without training. Run `bash reproduce.sh refit` in a fresh checkout to refit from the distributed splits and retained configurations. Set `DEVICE=cpu` to use the CPU. The reconstruction and historical search commands are separate optional steps.
+The GitHub command `bash reproduce.sh verify` checks the distributed artifacts without training. Run `bash reproduce.sh refit` in a fresh checkout to refit from the distributed splits. Set `DEVICE=cpu` to use the CPU. The reconstruction and historical search commands are separate optional steps.
 
 ### Verify the distributed predictions without retraining
 
@@ -73,43 +73,11 @@ python src/build_release_data.py --asb-root third_party/ASB --output-dir check/d
 
 The reference directory is the distributed data/ tree. Confirm matches_reported_dataset is true. The training commands read data/generated_events.csv and data/split_assignments.csv or the three supplied event_group_split*_v2 partitions.
 
-### Historical configuration selection
+### Risk-first refit
 
-The development search and the risk-first refit are distinct. The following optional commands reconstruct the earlier validation search with its original pointwise scoring. They write separate development outputs. The development scores are not corrected holdout estimates.
+Run `bash reproduce.sh refit` in a fresh checkout. See reproduce.sh for the ordered commands. The search compares three representations and two heads for each encoder on each split. Training and validation determine the model and pointwise threshold. The manifest reads validation scores and the unlabeled seed-42 Wasserstein distances only. The smallest distances select BGE, BGE and MPNet on A, B and C. The selected heads are hierarchical, direct and hierarchical. The structured threshold is chosen separately. The resampled batch experiment retunes regularization and structured thresholds for fixed expert-specific architectures.
 
-```bash
-search() {
-  python src/train_sbert_relational_hierarchy.py --context-mode prefix --device mps \
-    --split-a data/event_group_split_v2 --split-b data/event_group_split_b_v2 --split-c data/event_group_split_c_v2 \
-    --encoder-name "$1" --seeds "$2" --output-dir "check/$3"
-}
-search sentence-transformers/all-MiniLM-L6-v2 1,7,21,42,84 MiniLM
-search sentence-transformers/all-mpnet-base-v2 42 MPNet
-search BAAI/bge-base-en-v1.5 42 BGE
-```
-
-Compare candidate_validation_summary.csv with configs/development/. Each expert evaluated three representations and two heads per split. The development validation scores and full-batch Wasserstein distances are in encoder_distances.csv. Selecting the smallest distance per split gives BGE, MiniLM and MPNet. The refit fixes these encoders and the hybrid, hybrid and local feature families. It selects the head, regularization and preliminary threshold on validation data and reselects the SITD threshold. The resulting heads are hierarchical, direct and hierarchical. The selector stress test is separate. It uses fixed expert-specific heads and reselects regularization and SITD thresholds before sampling target batches.
-
-### Refit and regenerate results
-
-```bash
-python src/run_matched_controls.py --repo-root . --output-dir results_round2/matched_controls --device mps --bootstrap 2000
-python src/prepare_round2_selector_predictions.py
-python src/run_selector_robustness.py --repo-root . --output-dir results_round2/selector_robustness --device mps --replicates 300 --validation-bootstrap 2000
-python src/run_calibration_routing.py --repo-root . --output-dir results_round2/calibration_routing \
-  --selection-file results_round2/matched_controls/matched_control_model_selections.csv --device mps --bootstrap 2000 --prevalence-replicates 300
-
-python src/tune_strong_baselines.py --device mps --output-dir results/tuned_strong_baselines_v1
-python src/train_expanded_event_baselines.py --device mps --models mlp lstm bigru cnn1d tcn gat \
-  --split-a data/event_group_split_v2 --split-b data/event_group_split_b_v2 --split-c data/event_group_split_c_v2 \
-  --output-dir results/expanded_event_baselines_v5_strict
-python src/evaluate_fair_sitd_baselines.py --output-dir results_round2/fair_baselines \
-  --selector-dir results_round2/main_pipeline --device mps --bootstrap 5000
-python src/analyze_grouping_sensitivity.py --repo-root . --results-root results_round2 --iterations 5000
-python src/build_round2_manuscript_assets.py --repo-root . --output-dir results_round2/manuscript_assets
-```
-
-The first two baseline training programs reconstruct the original classical and neural checkpoints using their historical validation criteria. The fair evaluation program fits frozen MiniLM+MLP and applies the risk-first decision rule with separate validation threshold searches for pointwise and SITD decoding to all 12 baselines. Use its outputs for Table 2. Earlier checkpoint-training metrics and standalone historical analyses are excluded from the reported holdout comparison.
+Five classical methods use risk-first validation for hyperparameter selection. Neural early stopping uses raw three-class validation Macro-F1. The final comparisons use independently selected risk-first pointwise and structured thresholds. The full refit trains all baselines. The distributed analysis reuses the unchanged predictions of seven neural comparators. The full-context MiniLM diagnostic uses seed 42. The visualization uses Split A and seed 1. Checkpoints are generated during refitting.
 
 External comparisons resample groups within splits and pool their predictions before calculating each seed's score. Matched controls and routing resample shared instruction IDs jointly across splits. Base-task sensitivity uses shared task IDs. All intervals condition on fitted models. Table means average splits equally. Pooled bootstrap contrasts can differ from differences between those means.
 

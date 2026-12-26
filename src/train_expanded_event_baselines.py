@@ -85,35 +85,14 @@ def structured_features(positions: np.ndarray, numeric: np.ndarray) -> np.ndarra
     return np.concatenate([one_hot, numeric], axis=1)
 
 
-def metric_values(y: np.ndarray, probabilities: np.ndarray, threshold: float) -> dict[str, float]:
-    attack_probability = 1.0 - probabilities[:, 0]
-    prediction = probabilities.argmax(axis=1).copy()
-    prediction[attack_probability < threshold] = 0
-    benign = y == 0
-    attack = y > 0
-    macro_f1 = f1_score(y, prediction, average="macro", zero_division=0)
-    exact_attack_recall = float(((prediction == y) & attack).sum() / max(1, attack.sum()))
-    attack_detection_recall = float(((prediction > 0) & attack).sum() / max(1, attack.sum()))
-    benign_fpr = float(((prediction != 0) & benign).sum() / max(1, benign.sum()))
-    return {
-        "macro_f1": float(macro_f1),
-        "attack_event_recall": exact_attack_recall,
-        "attack_detection_recall": attack_detection_recall,
-        "benign_event_fpr": benign_fpr,
-        "risk_utility": exact_attack_recall - 2.0 * benign_fpr,
-    }
+def metric_values(y, probabilities, threshold):
+    from rs_srhd_core import classification_metrics, predict_labels
+    return classification_metrics(y, predict_labels(probabilities, threshold, sitd=False))
 
 
-def select_threshold(y_valid: np.ndarray, valid_probabilities: np.ndarray) -> tuple[float, dict[str, float]]:
-    candidates: list[tuple[float, float, dict[str, float]]] = []
-    for threshold in THRESHOLD_GRID:
-        values = metric_values(y_valid, valid_probabilities, float(threshold))
-        if values["benign_event_fpr"] <= 0.10 + 1e-12:
-            candidates.append((values["macro_f1"], float(threshold), values))
-    if not candidates:
-        raise RuntimeError("No threshold in the common search grid satisfies validation benign-event FPR <= 0.10")
-    _, threshold, values = max(candidates, key=lambda x: x[0])
-    return threshold, values
+def select_threshold(y_valid, valid_probabilities):
+    from rs_srhd_core import select_threshold as grid_search
+    return grid_search(y_valid, valid_probabilities, sitd=False)
 
 
 class BiGRUBaseline(nn.Module):

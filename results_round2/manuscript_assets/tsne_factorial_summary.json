@@ -1,0 +1,13 @@
+{
+  "split": "A",
+  "seed": 1,
+  "balanced_events_per_class": 80,
+  "sample_seed": 20260801,
+  "tsne_random_state": 42,
+  "perplexity": 25,
+  "input_space": "three-class posterior probability",
+  "local_multiclass_silhouette": 0.19631998444688697,
+  "local_hierarchical_silhouette": 0.1998747718085317,
+  "hybrid_multiclass_silhouette": 0.2486134339495463,
+  "hybrid_hierarchical_silhouette": 0.25317774079940075
+}

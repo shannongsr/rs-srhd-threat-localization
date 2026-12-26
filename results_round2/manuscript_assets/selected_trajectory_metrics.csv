@@ -1,4 +1,4 @@
 split,exact_trajectory_accuracy,exact_attack_trajectory_recall
 A,0.6894736842105263,0.63125
-B,0.6,0.73125
+B,0.6564102564102564,0.64375
 C,0.47368421052631576,0.375

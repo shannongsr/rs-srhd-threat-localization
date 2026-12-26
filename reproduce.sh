@@ -13,6 +13,19 @@ python src/build_round2_manuscript_assets.py --repo-root . --output-dir check/as
 python src/audit_decision_rule.py --output check/fixed_threshold.csv
 ;;
 refit)
+for name in BGE MPNet MiniLM; do
+ seeds=42
+ case $name in
+ BGE) encoder=BAAI/bge-base-en-v1.5 ;;
+ MPNet) encoder=sentence-transformers/all-mpnet-base-v2 ;;
+ MiniLM) encoder=sentence-transformers/all-MiniLM-L6-v2; seeds=1,7,21,42,84 ;;
+ esac
+ python src/train_sbert_relational_hierarchy.py --device "$device" --context-mode prefix --encoder-name "$encoder" --seeds "$seeds" --split-a data/event_group_split_v2 --split-b data/event_group_split_b_v2 --split-c data/event_group_split_c_v2 --output-dir "results_round2/search/$name"
+done
+python src/selection_manifest.py
+python src/train_sbert_relational_hierarchy.py --device "$device" --context-mode full --encoder-name sentence-transformers/all-MiniLM-L6-v2 --seeds 42 --split-a data/event_group_split_v2 --split-b data/event_group_split_b_v2 --split-c data/event_group_split_c_v2 --output-dir results_round2/search/MiniLM_full
+python src/plot_validation.py
+python src/plot_tsne_factorial.py --model-dir results_round2/search/MiniLM --result-dir results_round2/manuscript_assets --output results_round2/manuscript_assets/final_tsne --device "$device"
 python src/run_matched_controls.py --repo-root . --output-dir results_round2/matched_controls --device "$device" --bootstrap 2000
 python src/prepare_round2_selector_predictions.py
 python src/run_selector_robustness.py --repo-root . --output-dir results_round2/selector_robustness --device "$device" --replicates 300 --validation-bootstrap 2000

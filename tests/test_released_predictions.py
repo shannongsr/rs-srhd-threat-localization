@@ -54,3 +54,31 @@ class ReleaseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class ScreenTests(unittest.TestCase):
+    def test_grid_against_direct_decoding(self):
+        from rs_srhd_core import THRESHOLDS, select_threshold, classification_metrics
+        rng = np.random.default_rng(42)
+        p = rng.dirichlet([3,1,1], size=240)
+        y = rng.integers(0,3,size=len(p))
+        for structured in (True, False):
+            scores = []
+            for cut in THRESHOLDS:
+                m = classification_metrics(y,predict_labels(p,cut,sitd=structured))
+                if m["benign_event_fpr"] <= .1:
+                    scores.append((m["macro_f1"],m["risk_utility"],-cut))
+            self.assertEqual(select_threshold(y,p,structured)[0],-max(scores)[2])
+
+    def test_screen(self):
+        from selection_manifest import settings
+        encoders, _, df = settings()
+        selected = pd.read_csv(RESULTS/"matched_controls/matched_control_model_selections.csv")
+        for (expert,split),r in df.iterrows():
+            grid = pd.read_csv(RESULTS/"search"/expert/"candidate_validation_summary.csv")
+            grid = grid[grid.split==split]
+            self.assertEqual(len(grid),6)
+            self.assertAlmostEqual(r.validation_f1,grid.validation_macro_f1_mean.max())
+            if r.selected:
+                self.assertEqual(r.distance,df.xs(split,level=1).distance.min())
+                row = selected[(selected.split==split)&(selected.variant=="selected_pipeline")].iloc[0]
+                self.assertEqual((expert,r["head"]),(row.expert,row["head"]))

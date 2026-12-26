@@ -189,6 +189,8 @@ def variant_features(
             shuffled_context=variant == "context_shuffled_relational",
             shuffle_seed=shuffle_seed,
         )
+    if variant == "relation_semantic_surface":
+        return relation_features(embeddings, structured)
     if variant == "local_semantic_surface":
         return np.ascontiguousarray(
             np.concatenate([embeddings, structured], axis=-1).reshape(trajectories * events, -1)
@@ -320,15 +322,30 @@ def classification_metrics(y: np.ndarray, prediction: np.ndarray) -> dict[str, f
 
 
 def select_threshold(y: np.ndarray, probability: np.ndarray, sitd: bool) -> tuple[float, dict[str, float]]:
-    feasible = []
-    for threshold in THRESHOLDS:
-        metrics = classification_metrics(y, predict_labels(probability, float(threshold), sitd=sitd))
-        if metrics["benign_event_fpr"] <= 0.10 + 1e-12:
-            feasible.append((metrics["macro_f1"], metrics["risk_utility"], -float(threshold), metrics))
-    if not feasible:
-        raise RuntimeError("No threshold satisfies the validation benign-event FPR constraint")
-    best = max(feasible, key=lambda row: row[:3])
-    return -best[2], best[3]
+    """Evaluate the complete grid via sorted risk counts and three-class F1."""
+    p = structured_probability(probability) if sitd else probability
+    risk = p[:, 1:].sum(axis=1)
+    subtype = p[:, 1:].argmax(axis=1) + 1
+    n = np.bincount(y, minlength=3)
+    counts = np.zeros((len(THRESHOLDS), 3, 3), dtype=np.int64)
+    for truth in range(3):
+        for pred in (1, 2):
+            scores = np.sort(risk[(y == truth) & (subtype == pred)])
+            counts[:, truth, pred] = len(scores) - np.searchsorted(scores, THRESHOLDS)
+        counts[:, truth, 0] = n[truth] - counts[:, truth, 1:].sum(axis=1)
+    tp = counts.diagonal(axis1=1, axis2=2)
+    precision = tp / np.maximum(counts.sum(axis=1), 1)
+    recall = tp / np.maximum(n, 1)
+    f1 = np.divide(2 * precision * recall, precision + recall,
+                   out=np.zeros_like(precision), where=precision + recall > 0).mean(axis=1)
+    fpr = counts[:, 0, 1:].sum(axis=1) / max(1, n[0])
+    utility = tp[:, 1:].sum(axis=1) / max(1, n[1:].sum()) - 2 * fpr
+    valid = np.flatnonzero(fpr <= 0.10 + 1e-12)
+    if not len(valid):
+        raise RuntimeError("No feasible threshold")
+    best = valid[np.lexsort((valid, -utility[valid], -f1[valid]))[0]]
+    cut = float(THRESHOLDS[best])
+    return cut, classification_metrics(y, predict_labels(probability, cut, sitd))
 
 
 def tune_model(

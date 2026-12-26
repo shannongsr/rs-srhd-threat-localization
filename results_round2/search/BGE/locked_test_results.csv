@@ -1,0 +1,4 @@
+split,model,seed,c_value,threshold,macro_f1,attack_event_recall,attack_detection_recall,attack_precision,benign_event_fpr,risk_utility,unlabeled_risk_wasserstein,checkpoint,probabilities
+A,hybrid_hierarchical,42,10.0,0.3,0.7746817521871759,0.63125,0.8625,1.0,0.0,0.63125,0.04630440898667501,results_round2/search/BGE/checkpoints/A/hybrid_hierarchical_seed42.joblib,results_round2/search/BGE/test_probabilities_split_A_seed42.npz
+B,hybrid_multiclass,42,0.03,0.5090000000000001,0.708195876110298,0.64375,1.0,0.8,0.06451612903225806,0.5147177419354839,0.050748377861649985,results_round2/search/BGE/checkpoints/B/hybrid_multiclass_seed42.joblib,results_round2/search/BGE/test_probabilities_split_B_seed42.npz
+C,local_multiclass,42,0.3,0.7950000000000004,0.5046616308100026,0.225,0.4125,1.0,0.0,0.225,0.05513682718836403,results_round2/search/BGE/checkpoints/C/local_multiclass_seed42.joblib,results_round2/search/BGE/test_probabilities_split_C_seed42.npz

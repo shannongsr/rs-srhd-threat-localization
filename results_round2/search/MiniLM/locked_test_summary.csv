@@ -1,0 +1,4 @@
+split,model,macro_f1_mean,macro_f1_std,attack_event_recall_mean,attack_event_recall_std,attack_detection_recall_mean,benign_event_fpr_mean,benign_event_fpr_std,risk_utility_mean,risk_utility_std,threshold_mean,c_value_mean
+A,hybrid_hierarchical,0.777402689383785,0.0,0.65625,0.0,0.95,0.0,0.0,0.65625,0.0,0.402,0.03
+B,hybrid_multiclass,0.5581522590285067,0.0,0.73125,0.0,1.0,0.4290322580645161,0.0,-0.12681451612903227,0.0,0.4530000000000001,0.03
+C,local_hierarchical,0.619363987338298,0.0,0.35625,0.0,0.55625,0.0,0.0,0.35625,0.0,0.6080000000000003,0.03

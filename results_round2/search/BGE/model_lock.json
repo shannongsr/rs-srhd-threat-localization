@@ -1,0 +1,39 @@
+{
+  "selection_scope": "candidate family selected independently within each outer split using only that split's validation data; test labels were not used for selection",
+  "locked_candidate": "split_specific",
+  "locked_candidates": {
+    "A": "hybrid_hierarchical",
+    "B": "hybrid_multiclass",
+    "C": "local_multiclass"
+  },
+  "candidate_order": [
+    "local_multiclass",
+    "local_hierarchical",
+    "relation_multiclass",
+    "relation_hierarchical",
+    "hybrid_multiclass",
+    "hybrid_hierarchical"
+  ],
+  "c_grid": [
+    0.03,
+    0.1,
+    0.3,
+    1.0,
+    3.0,
+    10.0
+  ],
+  "threshold_grid": [
+    0.3,
+    0.999,
+    0.001
+  ],
+  "risk_constraint": "validation benign-event FPR <= 0.10",
+  "encoder": "BAAI/bge-base-en-v1.5",
+  "seeds": [
+    42
+  ],
+  "encoder_frozen": true,
+  "context_mode": "prefix",
+  "future_events_available": false,
+  "elapsed_seconds_before_test": 26.42388891600058
+}

@@ -93,17 +93,9 @@ def metrics(y: np.ndarray, prediction: np.ndarray) -> dict[str, float]:
 
 
 def select_threshold(y: np.ndarray, probability: np.ndarray, decoder: str) -> tuple[float, dict[str, float]]:
-    candidates: list[tuple[float, float, float, dict[str, float]]] = []
-    for threshold in THRESHOLDS:
-        value = metrics(y, decode(probability, float(threshold), decoder))
-        if value["benign_event_fpr"] <= 0.10 + 1e-12:
-            candidates.append(
-                (value["macro_f1"], value["risk_utility"], -float(threshold), value)
-            )
-    if not candidates:
-        raise RuntimeError("No feasible threshold")
-    best = max(candidates, key=lambda row: row[:3])
-    return -best[2], best[3]
+    from rs_srhd_core import select_threshold as search
+    cut, _ = search(y, probability, sitd=decoder == "sitd")
+    return cut, metrics(y, decode(probability, cut, decoder))
 
 
 def make_vocab(tokens: list[str]) -> Vocab:
@@ -298,44 +290,49 @@ def bootstrap_against_rs(
     rows = []
     for comparator in ["tfidf_lr", "lightgbm", "frozen_minilm_mlp"]:
         comparator_events = events[(events.model == comparator) & (events.decoder == "sitd")]
-        replicate_rows = []
+        # Each sampled group contributes a confusion matrix and trajectory counts.
+        # Reuse counts across draws, preserving the within-split sampling order.
+        blocks = []
+        for split in "ABC":
+            rs = rs_events[rs_events.split == split].sort_values("event_index")
+            groups, codes = np.unique(rs.group, return_inverse=True)
+            groups = pd.unique(rs.group)
+            codes = pd.Categorical(rs.group, categories=groups).codes
+            y = rs.y_true.to_numpy()
+            assert (codes.reshape(-1, 4) == codes[::4,None]).all()
+            pred = [rs.prediction.to_numpy()]
+            for seed in SEEDS:
+                base = comparator_events[(comparator_events.split == split) &
+                                         (comparator_events.seed == seed)].sort_values("event_index")
+                for col in ("event_index", "group", "y_true"):
+                    np.testing.assert_array_equal(base[col].to_numpy(), rs[col].to_numpy())
+                pred.append(base.prediction.to_numpy())
+            counts = np.zeros((len(groups), len(pred), 11), dtype=int)
+            for j, values in enumerate(pred):
+                np.add.at(counts[:,j,:], (codes, y*3+values), 1)
+                np.add.at(counts[:,j,9], codes[::4], (values==y).reshape(-1,4).all(1))
+                np.add.at(counts[:,j,10], codes[::4], 1)
+            blocks.append(counts)
+        total = np.zeros((iterations, len(SEEDS)+1, 11), dtype=int)
         for iteration in range(iterations):
-            rs_y_parts = []
-            rs_prediction_parts = []
-            comparator_parts: dict[int, list[np.ndarray]] = {seed: [] for seed in SEEDS}
-            for split in ["A", "B", "C"]:
-                rs = rs_events[rs_events.split == split].sort_values("event_index")
-                groups = pd.unique(rs.group)
-                sampled = rng.choice(groups, size=len(groups), replace=True)
-                indices = np.concatenate(
-                    [np.flatnonzero(rs.group.to_numpy() == group) for group in sampled]
-                )
-                rs_y_parts.append(rs.y_true.to_numpy()[indices])
-                rs_prediction_parts.append(rs.prediction.to_numpy()[indices])
-                for seed in SEEDS:
-                    baseline = comparator_events[
-                        (comparator_events.split == split) & (comparator_events.seed == seed)
-                    ].sort_values("event_index")
-                    comparator_parts[seed].append(baseline.prediction.to_numpy()[indices])
-            y = np.concatenate(rs_y_parts)
-            rs_metric = metrics(y, np.concatenate(rs_prediction_parts))
-            baseline_metrics = [
-                metrics(y, np.concatenate(comparator_parts[seed])) for seed in SEEDS
-            ]
-            record = {"iteration": iteration, "comparator": comparator}
-            for metric in [
-                "macro_f1",
-                "attack_event_recall",
-                "attack_detection_recall",
-                "benign_event_fpr",
-                "risk_utility",
-                "exact_trajectory_accuracy",
-            ]:
-                record[f"{metric}_delta"] = rs_metric[metric] - float(
-                    np.mean([value[metric] for value in baseline_metrics])
-                )
-            replicate_rows.append(record)
-        boot = pd.DataFrame(replicate_rows)
+            for block in blocks:
+                total[iteration] += block[rng.choice(len(block),len(block),replace=True)].sum(0)
+        cm = total[:,:,:9].reshape(iterations,-1,3,3)
+        tp = cm.diagonal(axis1=2,axis2=3)
+        true = cm.sum(axis=3)
+        attack = true[:,:,1:].sum(2)
+        exact = tp[:,:,1:].sum(2) / attack
+        fpr = cm[:,:,0,1:].sum(2) / true[:,:,0]
+        vals = {
+            "macro_f1": (2*tp/np.maximum(1,true+cm.sum(axis=2))).mean(2),
+            "attack_event_recall": exact,
+            "attack_detection_recall": cm[:,:,1:,1:].sum((2,3))/attack,
+            "benign_event_fpr": fpr,
+            "risk_utility": exact - 2*fpr,
+            "exact_trajectory_accuracy": total[:,:,9]/total[:,:,10],
+        }
+        boot = pd.DataFrame(dict(iteration=np.arange(iterations),comparator=comparator,
+            **{k+"_delta": v[:,0]-v[:,1:].mean(1) for k,v in vals.items()}))
         boot.to_csv(output_dir / f"bootstrap_rs_vs_{comparator}.csv", index=False)
         for metric in [column for column in boot if column.endswith("_delta")]:
             value = boot[metric].to_numpy()
@@ -367,6 +364,7 @@ def main() -> None:
         "--output-dir", type=Path, default=Path("results/asoc_selector_fairness_revision_v1")
     )
     parser.add_argument("--device", default="auto")
+    parser.add_argument("--reuse-neural", type=Path, help="Existing risk-first neural results with identical splits and seeds")
     parser.add_argument("--bootstrap", type=int, default=5000)
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -400,30 +398,31 @@ def main() -> None:
                     classical_probabilities(model, checkpoint, frames["test"], embeddings["test"]),
                     {"checkpoint": str(checkpoint)},
                 )
-            for model in DEEP_MODELS:
-                checkpoint = args.deep_dir / "checkpoints" / split / f"{model}_seed{seed}_best.pt"
-                probability_sets[model] = (
-                    deep_probabilities(model, checkpoint, frames["valid"], device),
-                    deep_probabilities(model, checkpoint, frames["test"], device),
-                    {"checkpoint": str(checkpoint)},
-                )
+            if args.reuse_neural is None:
+                for model in DEEP_MODELS:
+                    checkpoint = args.deep_dir / "checkpoints" / split / f"{model}_seed{seed}_best.pt"
+                    probability_sets[model] = (
+                        deep_probabilities(model, checkpoint, frames["valid"], device),
+                        deep_probabilities(model, checkpoint, frames["test"], device),
+                        {"checkpoint": str(checkpoint)},
+                    )
 
-            valid_probability, test_probability, metadata = fit_frozen_mlp(
-                split,
-                seed,
-                embeddings["train"],
-                y["train"],
-                embeddings["valid"],
-                y["valid"],
-                embeddings["test"],
-                device,
-                args.output_dir,
-            )
-            probability_sets["frozen_minilm_mlp"] = (
-                valid_probability,
-                test_probability,
-                metadata,
-            )
+                valid_probability, test_probability, metadata = fit_frozen_mlp(
+                    split,
+                    seed,
+                    embeddings["train"],
+                    y["train"],
+                    embeddings["valid"],
+                    y["valid"],
+                    embeddings["test"],
+                    device,
+                    args.output_dir,
+                )
+                probability_sets["frozen_minilm_mlp"] = (
+                    valid_probability,
+                    test_probability,
+                    metadata,
+                )
 
             for model, (valid_probability, test_probability, metadata) in probability_sets.items():
                 for decoder in ["pointwise", "sitd"]:
@@ -462,6 +461,13 @@ def main() -> None:
             pd.DataFrame(result_rows).to_csv(args.output_dir / "fair_baseline_results.partial.csv", index=False)
             print(f"completed split={split} seed={seed}", flush=True)
 
+    if args.reuse_neural:
+        old = pd.read_csv(args.reuse_neural / "fair_baseline_results.csv")
+        rows = old[~old.model.isin(CLASSICAL_MODELS)]
+        assert len(rows) == 210
+        result_rows.extend(rows.to_dict("records"))
+        old_events = pd.read_csv(args.reuse_neural / "fair_baseline_event_predictions.csv")
+        event_rows.append(old_events[~old_events.model.isin(CLASSICAL_MODELS)])
     results = pd.DataFrame(result_rows)
     events = pd.concat(event_rows, ignore_index=True)
     results.to_csv(args.output_dir / "fair_baseline_results.csv", index=False)

@@ -25,11 +25,9 @@ from rs_srhd_core import (
 EXPERIMENT_SEEDS = (42,)
 
 
-ENCODERS = {
-    "A": ("BGE", "BAAI/bge-base-en-v1.5"),
-    "B": ("MiniLM", "sentence-transformers/all-MiniLM-L6-v2"),
-    "C": ("MPNet", "sentence-transformers/all-mpnet-base-v2"),
-}
+from selection_manifest import settings
+
+ENCODERS, SELECTED_VARIANT, _ = settings()
 
 VARIANTS = (
     "text_only_semantic",
@@ -37,9 +35,6 @@ VARIANTS = (
     "relational_hybrid",
     "context_shuffled_relational",
 )
-
-SELECTED_VARIANT = {"A": "relational_hybrid", "B": "relational_hybrid", "C": "local_semantic_surface"}
-
 
 def choose_device(name: str) -> str:
     if name != "auto":
@@ -210,7 +205,7 @@ def main() -> None:
         y = {partition: encoded[partition][1].reshape(-1) for partition in frames}
 
         feature_cache: dict[tuple[str, str], np.ndarray] = {}
-        for variant in VARIANTS + ("local_semantic_surface",):
+        for variant in VARIANTS + ("local_semantic_surface", "relation_semantic_surface"):
             for partition in frames:
                 feature_cache[(variant, partition)] = variant_features(
                     encoded[partition][0],

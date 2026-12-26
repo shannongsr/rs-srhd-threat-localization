@@ -1,1 +1,1 @@
-The development/ tables preserve the original validation screens and unlabeled risk distances. The risk-first refits and their protocol files are in results_round2/. See revision_experiments.json for analysis-specific resampling counts and the root README for command order.
+Current validation summaries and encoder distances are in results_round2/search/. The development directory retains historical results only for comparison. The refit does not read those files.

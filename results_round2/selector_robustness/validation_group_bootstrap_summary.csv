@@ -1,10 +1,11 @@
 split,rule,selected_expert,size,selection_frequency
 A,validation_only,BGE,2000,1.0
 A,wasserstein,BGE,2000,1.0
-B,validation_only,BGE,240,0.12
-B,validation_only,MPNet,663,0.3315
-B,validation_only,MiniLM,1097,0.5485
-B,wasserstein,BGE,2000,1.0
+B,validation_only,BGE,695,0.3475
+B,validation_only,MPNet,412,0.206
+B,validation_only,MiniLM,893,0.4465
+B,wasserstein,BGE,1999,0.9995
+B,wasserstein,MiniLM,1,0.0005
 C,validation_only,BGE,347,0.1735
 C,validation_only,MPNet,1474,0.737
 C,validation_only,MiniLM,179,0.0895

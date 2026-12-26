@@ -165,16 +165,7 @@ def fit_candidate(candidate: str, x: np.ndarray, y: np.ndarray, c_value: float, 
     return fit_hierarchical(x, y, c_value, seed)
 
 
-def select_threshold(y: np.ndarray, probability: np.ndarray) -> tuple[float, dict[str, float]]:
-    feasible: list[tuple[float, float, float, dict[str, float]]] = []
-    for threshold in THRESHOLDS:
-        values = metric_values(y, probability, float(threshold))
-        if values["benign_event_fpr"] <= 0.10 + 1e-12:
-            feasible.append((values["macro_f1"], values["risk_utility"], -float(threshold), values))
-    if not feasible:
-        raise RuntimeError("No threshold satisfies the validation FPR constraint")
-    best = max(feasible, key=lambda item: (item[0], item[1], item[2]))
-    return -best[2], best[3]
+from train_expanded_event_baselines import select_threshold
 
 
 def main() -> None:
@@ -350,7 +341,13 @@ def main() -> None:
         for seed in seeds:
             bundle, c_value, threshold = selected_by_candidate[(split, locked_candidate_for_split, seed)]
             probability = predict_probability(bundle, x_test)
+            from scipy.stats import wasserstein_distance
+            ve, vy, vs = encoded[split]["valid"]
+            aux = hybrid_structured[split]["valid"] if family == "hybrid" else vs
+            valid_probability = predict_probability(bundle, feature_matrix(ve, aux, feature_family, args.context_mode))
+            distance = wasserstein_distance(valid_probability[:, 1:].sum(1), probability[:, 1:].sum(1))
             values = metric_values(y_test, probability, threshold)
+            values["unlabeled_risk_wasserstein"] = distance
             probability_path = args.output_dir / f"test_probabilities_split_{split}_seed{seed}.npz"
             np.savez_compressed(probability_path, y_true=y_test, probability=probability)
             test_rows.append(
