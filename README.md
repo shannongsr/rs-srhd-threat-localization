@@ -4,6 +4,8 @@ This repository supports the experiments reported in **An Uncertainty-Calibrated
 
 The study evaluates inserted attack-event localization on controlled transformations of the public Agent Security Bench (ASB). It is an offline, batch-based, transductive benchmark study; it does not contain executed operational agent failures.
 
+[Zenodo archive for version 2.1.0](https://doi.org/10.5281/zenodo.25656754) · [Archived source revision](https://github.com/shannongsr/rs-srhd-threat-localization/tree/e78c941714d496884558083ef644672844032987)
+
 ## Upstream data
 
 - Repository: <https://github.com/agiresearch/ASB>
@@ -48,7 +50,7 @@ The revision experiments were run with Python 3.10.19 and Apple MPS for sentence
 
 Release 2.1.0 repeats the entire six-configuration search and all five classical hyperparameter searches under risk-first decoding. Use a fresh working copy for refitting. The commands below write to the result directories. Use Python 3.10, the pinned requirements, and the repository root as the working directory. The encoding commands require access to the three pretrained encoders or a populated local cache. Replace mps with cpu on systems without MPS. Hardware and software differences can affect refits.
 
-The GitHub command `bash reproduce.sh verify` checks the distributed artifacts without training. Run `bash reproduce.sh refit` in a fresh checkout to refit from the distributed splits. Set `DEVICE=cpu` to use the CPU. The reconstruction and historical search commands are separate optional steps.
+The GitHub command `bash reproduce.sh verify` checks the distributed artifacts without training. Run `bash reproduce.sh refit` in a fresh checkout to refit from the distributed splits. Set `DEVICE=cpu` to use the CPU. Reconstruction of the derived dataset from upstream records is a separate optional step.
 
 ### Verify the distributed predictions without retraining
 
